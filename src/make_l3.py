@@ -1,6 +1,7 @@
 from build_nb import build
 NEG = """despair grief loneliness sad embarrassed frustration regret numbness melancholy hate bad disgust bitterness frustrated betrayal negative boredom overwhelmed desolation bitter shame jealousy resentment fearful jealous devastated envious dismissive heartbreak anger fear sadness disappointed anxiety intimidation helplessness envy yearning apprehensive isolation disappointment sorrow loss suffering emotionalstorm lostlove exhaustion darkness desperation ruins heartache solitude obstacle pressure miscalculation challenge confusion""".split()
-NEU = """neutral curiosity indifference ambivalence acceptance nostalgia surprise reflection contemplation pensive bittersweet intrigue suspense anticipation emotion exploration journey mindfulness arousal innerjourney immersion renewed\\ effort envisioning\\ history whispers\\ of\\ the\\ past""".split()
+NEU = """neutral curiosity indifference ambivalence acceptance nostalgia surprise reflection contemplation pensive bittersweet intrigue suspense anticipation emotion exploration journey mindfulness arousal innerjourney immersion""".split() + [
+    'renewed effort', 'envisioning history', 'whispers of the past']
 cells = [
 ('md', """# Codveda Data Analytics Internship — Level 3 (Advanced)
 **Tasks completed:** 1) Predictive Modeling (Classification — customer churn) · 3) NLP Sentiment Analysis
@@ -143,9 +144,11 @@ imp.sort_values(ascending=False).round(3)
 NEG = set(%r)
 NEU = set(%r)
 def to_polarity(label):
-    k = re.sub(r'[^a-z ]', '', label.lower())
-    k = k if k in NEU else k.replace(' ', '')
-    return 'Negative' if k in NEG else 'Neutral' if (k in NEU or k.replace(' ','') in NEU) else 'Positive'
+    k = re.sub(r'[^a-z ]', '', label.lower()).strip()
+    compact = k.replace(' ', '')
+    if k in NEG or compact in NEG:
+        return 'Negative'
+    return 'Neutral' if (k in NEU or compact in NEU) else 'Positive'
 
 df = pd.read_csv(DATA+'sentiment_clean.csv', parse_dates=['Timestamp'])
 df['Label'] = df['Sentiment'].apply(to_polarity)
